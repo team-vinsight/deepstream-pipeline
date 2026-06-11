@@ -1,0 +1,20 @@
+[property]
+gpu-id=0
+net-scale-factor=1.0
+model-color-format=0
+maintain-aspect-ratio=1
+symmetric-padding=1
+batch-size=1
+network-mode=2
+interval=0
+gie-unique-id=1
+process-mode=1
+network-type=100
+model-engine-file=../../../models/yolo26s-seg-fp16.engine
+output-tensor-meta=1
+infer-dims=3;640;640
+
+cluster-mode=4
+
+# If your engine output names differ, adjust these names or remove this line.
+output-blob-names=output0;output1

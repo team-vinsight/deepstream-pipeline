@@ -11,7 +11,7 @@ from cuda.bindings import runtime as cudart
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VIDEO_PATH = REPO_ROOT / "media" / "car.mp4"
-MODEL_PATH = REPO_ROOT / "models" / "yolo26n-seg.engine"
+MODEL_PATH = REPO_ROOT / "models" / "yolo26s-seg-fp16.engine"
 DISPLAY_SCALE = 0.5
 DYNAMIC_CLASS_IDS = {0, 1, 2, 3, 5, 6, 7, 8}
 

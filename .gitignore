@@ -6,3 +6,4 @@ yolo26m-seg.pt
 datasets/
 __pycache__/
 *.log
+.venv/

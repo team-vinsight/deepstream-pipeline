@@ -1,3 +1,0 @@
-model,mean_inference_ms,median_inference_ms,p95_inference_ms,throughput_fps,mean_iou,precision_50,recall_50,f1_50,map_50,map_5095,evaluation_mode
-yolo26n-seg-fp32.engine,71.9078,71.9078,71.9078,13.9067,0.7919,0.0467,0.7083,0.0873,0.7083,0.4479,native-trt-class-aware
-yolo26n-seg-fp16.engine,16.8729,16.8729,16.8729,59.2666,0.7929,0.0461,0.7083,0.0864,0.7083,0.4479,native-trt-class-aware

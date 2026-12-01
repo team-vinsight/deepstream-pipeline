@@ -16,6 +16,91 @@ This workspace contains a complete pipeline to:
 - `reports/`: Generated benchmark outputs and plots.
 - `datasets/`: Cityscapes-style image and label data.
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    subgraph Inputs
+        V[Video file<br/>media/car.mp4]
+        C[Camera<br/>/dev/video0]
+        EN[TensorRT engine<br/>*.engine]
+    end
+
+    subgraph TensorRTViewer["TensorRT Viewer"]
+        TR1[OpenCV decode]
+        TR2[Letterbox to 640x640]
+        TR3[TensorRT engine inference]
+        TR4[Mask projection and black fill]
+        TR5[Tkinter display]
+        TR1 --> TR2 --> TR3 --> TR4 --> TR5
+    end
+
+    subgraph DeepStreamViewer["DeepStream Viewer"]
+        DS1[filesrc or v4l2src]
+        DS2[GStreamer decode and color conversion]
+        DS3[nvstreammux]
+        DS4[nvinfer]
+        DS5[Tensor output metadata]
+        DS6[Pad probe post-processing]
+        DS7[nvdsosd / sink]
+        DS1 --> DS2 --> DS3 --> DS4 --> DS5 --> DS6 --> DS7
+    end
+
+    subgraph Outputs
+        M[Masked frame]
+        S[Dynamic object count and FPS]
+    end
+
+    V --> TR1
+    EN --> TR3
+    V --> DS1
+    C --> DS1
+    TR4 --> M
+    DS6 --> M
+    TR5 --> S
+    DS7 --> S
+```
+
+## Data Flow
+
+```mermaid
+sequenceDiagram
+    participant Source as Video or Camera
+    participant Decode as GStreamer/OpenCV
+    participant Engine as TensorRT/nvinfer
+    participant Post as Post-processing
+    participant OSD as OSD/Tkinter
+
+    Source->>Decode: Raw frames
+    Decode->>Engine: 640x640 RGB/NV12 frame
+    Engine-->>Post: output0 detections + output1 prototypes
+    loop For each detection
+        Post->>Post: Filter confidence and dynamic class
+        Post->>Post: Decode segmentation coefficients
+        Post->>Post: Clip mask to bounding box
+    end
+    Post-->>OSD: Masked RGBA/BGR frame, count, and FPS
+    OSD-->>Source: Display or performance output
+```
+
+```mermaid
+flowchart TD
+    A[Frame] --> B[Letterbox / NV12 conversion]
+    B --> C[nvinfer / TensorRT]
+    C --> D{Two output tensors?}
+    D -->|output0| E[Detection tensor]
+    D -->|output1| F[Prototype tensor]
+    E --> G[Normalize layout]
+    F --> G
+    G --> H[Confidence and class filtering]
+    H --> I[Mask coefficients x prototypes]
+    I --> J[Resize prototype mask]
+    J --> K[Convert network box to source pixels]
+    K --> L[Intersect mask with box]
+    L --> M[Set selected pixels to zero]
+    M --> N[Update overlay: count, masked area, FPS]
+```
+
 ## Environment Setup
 
 Create or activate your virtual environment, then install required packages.
